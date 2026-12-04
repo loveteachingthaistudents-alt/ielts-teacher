@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IELTS Teacher</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f8a5b">
+<link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+body{margin:0;font:16px/1.5 system-ui,"Noto Sans Thai",sans-serif;background:#f3f9f5;color:#14231f}
+header{background:#1f8a5b;color:#fff;padding:20px 16px;text-align:center}header img{width:110px;height:auto;background:#fff;border-radius:16px;padding:8px}
+h1{margin:10px 0 0;font-size:26px}header p{margin:2px 0 0;opacity:.9}
+main{max-width:520px;margin:0 auto;padding:16px}
+a.card{display:block;background:#fff;border:2px solid #2f6fb3;border-radius:16px;padding:16px;margin:12px 0;text-decoration:none;color:#14231f}
+a.card b{display:block;font-size:20px;color:#2f6fb3}a.card.off{border-color:#ccc;pointer-events:none;opacity:.55}
+.code{background:#fff;border-radius:16px;padding:14px;border:1px solid #cfe3d8}.code input{font:inherit;padding:10px;width:60%;border:1px solid #999;border-radius:8px}.code button{font:inherit;padding:10px 14px;border:0;border-radius:8px;background:#d9721c;color:#fff}
+small{color:#5a6b66}
+</style></head><body>
+<header><img src="logo.png" alt="London Centre logo"><h1>IELTS Teacher</h1><p>London Centre · ครูผู้สอน IELTS</p></header>
+<main>
+<div class="code" id="codebox"><label for="tc"><b>Teacher code</b> · รหัสครู</label><br><input id="tc" autocomplete="off"> <button id="save" type="button">Save</button><br><small>Type it once. It is saved only on this phone. · พิมพ์ครั้งเดียว บันทึกไว้ในเครื่องนี้เท่านั้น</small></div>
+<a class="card" id="sat" href="#"><b>Saturday Pre-IELTS · 13:00 Room 7</b>Unit 1 Family · teacher page</a>
+<a class="card off"><b>Sunday IELTS</b>Coming soon · เร็วๆ นี้</a>
+<p><small>If a page is blank, open it in Samsung Internet or a Chrome Incognito tab. · ถ้าหน้าว่าง ให้เปิดใน Samsung Internet หรือแท็บไม่ระบุตัวตน</small></p>
+</main>
+<script>
+{const SAT='https://script.google.com/a/~/macros/s/AKfycbz46IggBIg04fBJd-kjBvJIih3yMnI2Q0x237wfwlRt5fKWFa4LeAInuzG_ta2OfWru8A/exec';
+const get=()=>{try{return localStorage.getItem('tcode')||''}catch(e){return ''}};
+const set=v=>{try{localStorage.setItem('tcode',v)}catch(e){}};
+const tc=document.getElementById('tc'),sat=document.getElementById('sat');
+function upd(){const c=get();tc.value=c;sat.href=SAT+'?'+(c?'t='+encodeURIComponent(c)+'&':'')+'openExternalBrowser=1';document.getElementById('codebox').style.display=c?'none':'block'}
+document.getElementById('save').onclick=()=>{set(tc.value.trim());upd()};
+upd();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});}
+</script></body></html>
