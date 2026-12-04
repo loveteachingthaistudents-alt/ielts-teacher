@@ -15,9 +15,11 @@ small{color:#5a6b66}
 <main>
 <div class="code" id="codebox"><label for="tc"><b>Teacher code</b> · รหัสครู</label><br><input id="tc" autocomplete="off"> <button id="save" type="button">Save</button><br><small>Type it once. It is saved only on this phone. · พิมพ์ครั้งเดียว บันทึกไว้ในเครื่องนี้เท่านั้น</small></div>
 <a class="card" id="sat" href="#"><b>Saturday Pre-IELTS · 13:00 Room 7</b>Unit 1 Family · teacher page</a>
+<a class="card" id="qrbtn" href="#qr" style="border-color:#d9721c"><b style="color:#d9721c">Show student QR · Saturday</b>Students scan it to get the lesson PDF · ให้นักเรียนสแกน</a>
 <a class="card off"><b>Sunday IELTS</b>Coming soon · เร็วๆ นี้</a>
 <p><small>If a page is blank, open it in Samsung Internet or a Chrome Incognito tab. · ถ้าหน้าว่าง ให้เปิดใน Samsung Internet หรือแท็บไม่ระบุตัวตน</small></p>
 </main>
+<div id="qr" hidden style="position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center"><h2 style="margin:0 0 8px;color:#1f8a5b">Pre-IELTS · Scan me! · สแกนเลย!</h2><img src="qr-sat.png" alt="Student QR code" style="width:min(88vw,70vh);height:auto;image-rendering:pixelated"><p>Scan, download the PDF, tap the blue button.<br>สแกน ดาวน์โหลด PDF แล้วแตะปุ่มสีน้ำเงิน</p><button id="qrclose" type="button" style="font:inherit;padding:12px 22px;border:0;border-radius:10px;background:#2f6fb3;color:#fff">Close · ปิด</button></div>
 <script>
 {const SAT='https://script.google.com/a/~/macros/s/AKfycbz46IggBIg04fBJd-kjBvJIih3yMnI2Q0x237wfwlRt5fKWFa4LeAInuzG_ta2OfWru8A/exec';
 const get=()=>{try{return localStorage.getItem('tcode')||''}catch(e){return ''}};
@@ -25,5 +27,6 @@ const set=v=>{try{localStorage.setItem('tcode',v)}catch(e){}};
 const tc=document.getElementById('tc'),sat=document.getElementById('sat');
 function upd(){const c=get();tc.value=c;sat.href=SAT+'?'+(c?'t='+encodeURIComponent(c)+'&':'')+'openExternalBrowser=1';document.getElementById('codebox').style.display=c?'none':'block'}
 document.getElementById('save').onclick=()=>{set(tc.value.trim());upd()};
+const q=document.getElementById('qr');document.getElementById('qrbtn').onclick=e=>{e.preventDefault();q.hidden=false;q.style.display='flex'};document.getElementById('qrclose').onclick=()=>{q.hidden=true;q.style.display='none'};q.style.display='none';
 upd();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});}
 </script></body></html>
