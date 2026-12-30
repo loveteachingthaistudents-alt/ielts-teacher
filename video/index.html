@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live class (test)</title>
+<style>
+:root{--bg:#eaf6ff;--ink:#12324a;--blue:#2a8bd6;--green:#2fa66a;--red:#d93b3b;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+button{font:inherit;border:0;border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;background:var(--blue);color:#fff}
+button.alt{background:#fff;color:var(--ink);border:1px solid #b9d7ee}
+button.red{background:var(--red)}
+button.on{background:var(--green)}
+button:focus-visible,input:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+input{font:inherit;font-size:16px;padding:10px;border:1px solid #b9d7ee;border-radius:10px;width:100%}
+.th{display:block;font-size:13px;opacity:.8}
+#start{max-width:560px;margin:0 auto;padding:24px 16px}
+#start h1{font-size:30px;line-height:1.1;margin:8px 0 6px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 10px #0001}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#room{display:none;height:100vh;height:100dvh;flex-direction:column}
+#bar{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:#fff;border-bottom:1px solid #cfe3f3;align-items:center}
+#bar .sp{flex:1}
+#status{font-size:14px}
+#rec{display:none;color:var(--red);font-weight:700}
+#main{flex:1;display:flex;min-height:0}
+#lesson{flex:1;display:flex;flex-direction:column;background:#fff;min-height:0}
+#lesson iframe{flex:1;border:0;width:100%;background:#fff}
+#lessonbar{display:flex;gap:6px;padding:6px;border-bottom:1px solid #e3eef7}
+#noLesson{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:#5a7890}
+#vids{width:min(38vw,520px);display:flex;flex-direction:column;gap:6px;padding:6px;background:#0d2233}
+video{width:100%;background:#000;border-radius:10px;display:block}
+#them{flex:1;object-fit:contain;min-height:0}
+#me{width:40%;align-self:flex-end;transform:scaleX(-1)}
+body.novid #lesson{display:none}body.novid #vids{width:100%}
+body.nolesson #lesson{display:none}body.nolesson #vids{width:100%}
+@media(max-width:700px){
+ #vids{position:fixed;right:8px;bottom:8px;width:42vw;max-width:220px;padding:4px;border-radius:12px;z-index:5;box-shadow:0 4px 16px #0005}
+ #them{flex:none;aspect-ratio:3/4;object-fit:cover}
+ #me{position:absolute;width:38%;top:8px;left:8px}
+ body.nolesson #vids,body.novid #vids{position:static;width:100%;max-width:none;flex:1}
+ body.nolesson #them{flex:1;aspect-ratio:auto;object-fit:contain}
+ #vids.big{width:92vw;max-width:none}
+}
+#notice{display:none;background:#fff3f3;color:var(--red);padding:6px 10px;font-weight:600;text-align:center}
+</style>
+</head>
+<body>
+<div id="start">
+  <h1>Live class</h1>
+  <p>Video class with the lesson on the same page. No Zoom needed.<span class="th">เรียนออนไลน์แบบเห็นหน้า พร้อมบทเรียนในหน้าเดียว ไม่ต้องใช้ Zoom</span></p>
+
+  <div class="card" id="studentCard" hidden>
+    <p><b>Your class is ready.</b><span class="th">ห้องเรียนของคุณพร้อมแล้ว</span></p>
+    <p>Tap the button, then allow the camera and microphone.<span class="th">กดปุ่ม แล้วกด "อนุญาต" กล้องและไมโครโฟน</span></p>
+    <label>Your name / ชื่อของคุณ<input id="sname" autocomplete="nickname"></label>
+    <div class="row" style="margin-top:10px"><button id="joinBtn">Join class<span class="th" style="color:#fff">เข้าห้องเรียน</span></button></div>
+  </div>
+
+  <div class="card" id="teacherCard">
+    <p><b>Teacher</b>: start a class and send the student link.</p>
+    <label>Class name (letters and numbers)<input id="roomName" placeholder="e.g. pluem"></label>
+    <label style="display:block;margin-top:8px">Lesson link (optional)<input id="lessonIn" placeholder="https://..."></label>
+    <div class="row" style="margin-top:10px"><button id="teachBtn">Start class as teacher</button></div>
+  </div>
+  <p id="err" style="color:var(--red)"></p>
+</div>
+
+<div id="room">
+  <div id="notice"></div>
+  <div id="bar">
+    <button id="micBtn" class="on" title="Microphone">Mic on</button>
+    <button id="camBtn" class="on" title="Camera">Camera on</button>
+    <button id="viewBtn" class="alt">Layout</button>
+    <button id="recBtn" class="red" hidden>● Record</button>
+    <span id="rec">● REC <span id="recT">0:00</span></span>
+    <button id="linkBtn" class="alt" hidden>Copy student link</button>
+    <span class="sp"></span>
+    <span id="status"></span>
+    <button id="endBtn" class="red">Leave<span class="th" style="color:#fff">ออก</span></button>
+  </div>
+  <div id="main">
+    <div id="lesson">
+      <div id="lessonbar"><input id="lessonUrl" placeholder="Paste lesson link"><button id="lessonGo" class="alt">Show</button><a id="lessonOpen" target="_blank" rel="noopener"><button class="alt" tabindex="-1">Open</button></a></div>
+      <div id="noLesson">No lesson link yet.<br>The teacher can paste one above.<span class="th">ยังไม่มีบทเรียน</span></div>
+      <iframe id="lessonFrame" hidden allow="autoplay; fullscreen"></iframe>
+    </div>
+    <div id="vids">
+      <video id="them" autoplay playsinline></video>
+      <video id="me" autoplay playsinline muted></video>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+const PREFIX='lttsclass-';
+const clean=s=>(s||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,24);
+let room=clean(q.get('room')), isTeacher=q.has('teacher'), lesson=q.get('lesson')||'';
+let peer,local,remote,call,conn,recorder,chunks=[],recStart,recTimer,retry;
+const ice={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+const peerOpts=()=>{const ps=q.get('ps');if(!ps)return{config:ice,debug:1};const[h,p]=ps.split(':');return{host:h,port:+p||9000,path:'/',secure:false,config:ice,debug:1}};
+
+if(room&&!isTeacher){$('studentCard').hidden=false;$('teacherCard').hidden=true;try{$('sname').value=localStorage.getItem('lttsName')||''}catch(e){}}
+if(room&&isTeacher)$('roomName').value=room;
+if(lesson)$('lessonIn').value=lesson;
+
+const status=t=>$('status').textContent=t;
+const err=t=>$('err').textContent=t;
+
+async function getMedia(){
+  try{return await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:{echoCancellation:true,noiseSuppression:true}})}
+  catch(e){
+    try{return await navigator.mediaDevices.getUserMedia({audio:true})}catch(e2){}
+    throw e;
+  }
+}
+
+function showLesson(u){
+  lesson=u||'';$('lessonUrl').value=lesson;
+  const ok=/^https:\/\//i.test(lesson)||(q.get('ps')&&/^http:\/\/localhost/.test(lesson));
+  $('lessonFrame').hidden=!ok;$('noLesson').hidden=ok;
+  if(ok){$('lessonFrame').src=lesson;$('lessonOpen').href=lesson}else{$('lessonFrame').removeAttribute('src');$('lessonOpen').removeAttribute('href')}
+}
+
+function enterRoom(){
+  $('start').style.display='none';$('room').style.display='flex';
+  $('me').srcObject=local;
+  showLesson(lesson);
+  if(isTeacher){$('recBtn').hidden=false;$('linkBtn').hidden=false}
+  else{$('lessonUrl').hidden=true;$('lessonGo').hidden=true}
+  if(!lesson&&!isTeacher)document.body.classList.add('nolesson');
+}
+
+function studentLink(){
+  const u=new URL(location.href);u.search='';u.hash='';
+  u.searchParams.set('room',room);if(q.get('ps'))u.searchParams.set('ps',q.get('ps'));
+  u.searchParams.set('openExternalBrowser','1');return u.toString();
+}
+
+function attachRemote(s){remote=s;$('them').srcObject=s;$('them').play().catch(()=>{});}
+
+function wireData(c){
+  conn=c;
+  c.on('data',d=>{
+    if(d&&d.type==='lesson'&&!isTeacher){document.body.classList.remove('nolesson');showLesson(d.url)}
+    if(d&&d.type==='rec'&&!isTeacher){$('notice').style.display=d.on?'block':'none';$('notice').innerHTML='● This class is being recorded by the teacher. <span class="th" style="display:inline">ครูกำลังบันทึกวิดีโอการเรียนนี้</span>'}
+    if(d&&d.type==='hello'&&isTeacher){status((d.name||'Student')+' joined')}
+  });
+  c.on('open',()=>{
+    if(isTeacher){c.send({type:'lesson',url:lesson});if(recorder&&recorder.state==='recording')c.send({type:'rec',on:true})}
+    else c.send({type:'hello',name:$('sname').value});
+  });
+}
+
+async function startTeacher(){
+  room=clean($('roomName').value)||Math.random().toString(36).slice(2,8);
+  lesson=$('lessonIn').value.trim();
+  try{local=await getMedia()}catch(e){return err('Camera/mic blocked: '+e.message)}
+  isTeacher=true;enterRoom();status('Starting...');
+  history.replaceState(null,'','?room='+room+'&teacher'+(q.get('ps')?'&ps='+q.get('ps'):''));
+  peer=new Peer(PREFIX+room+'-t',peerOpts());
+  peer.on('open',()=>status('Waiting for student'));
+  peer.on('call',c=>{if(call)call.close();call=c;c.answer(local);c.on('stream',attachRemote);c.on('close',()=>status('Student left'));status('Student connected')});
+  peer.on('connection',wireData);
+  peer.on('disconnected',()=>{status('Reconnecting...');setTimeout(()=>peer.reconnect(),1500)});
+  peer.on('error',e=>{if(e.type==='unavailable-id')status('This class is already open in another window');else status('Error: '+e.type)});
+}
+
+async function startStudent(){
+  try{localStorage.setItem('lttsName',$('sname').value)}catch(e){}
+  try{local=await getMedia()}catch(e){return err('Please allow the camera and microphone. / กรุณาอนุญาตกล้องและไมโครโฟน ('+e.message+')')}
+  enterRoom();status('Connecting... / กำลังเชื่อมต่อ');
+  peer=new Peer(undefined,peerOpts());
+  const tryCall=()=>{
+    clearTimeout(retry);
+    const tid=PREFIX+room+'-t';
+    wireData(peer.connect(tid,{reliable:true}));
+    call=peer.call(tid,local);
+    if(!call){retry=setTimeout(tryCall,3000);return}
+    call.on('stream',s=>{attachRemote(s);status('Connected / เชื่อมต่อแล้ว')});
+    call.on('close',()=>{status('Teacher left / ครูออกจากห้อง');retry=setTimeout(tryCall,3000)});
+  };
+  peer.on('open',tryCall);
+  peer.on('error',e=>{if(e.type==='peer-unavailable'){status('Waiting for teacher... / รอครูสักครู่');retry=setTimeout(tryCall,3000)}else status('Error: '+e.type)});
+  peer.on('disconnected',()=>setTimeout(()=>peer.reconnect(),1500));
+}
+
+// ---- recording (teacher): both videos side by side + both voices ----
+function startRec(){
+  const W=1280,H=720,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const draw=()=>{
+    g.fillStyle='#0d2233';g.fillRect(0,0,W,H);
+    const fit=(v,x,y,w,h)=>{if(!v.videoWidth)return;const r=Math.min(w/v.videoWidth,h/v.videoHeight),vw=v.videoWidth*r,vh=v.videoHeight*r;g.drawImage(v,x+(w-vw)/2,y+(h-vh)/2,vw,vh)};
+    fit($('them'),0,0,W/2,H);fit($('me'),W/2,0,W/2,H);
+    g.fillStyle='#fff';g.font='20px sans-serif';g.fillText(new Date().toLocaleString(),16,H-16);
+  };
+  const tick=setInterval(draw,1000/15);
+  const ac=new (window.AudioContext||window.webkitAudioContext)(),dest=ac.createMediaStreamDestination();
+  [local,remote].forEach(s=>{if(s&&s.getAudioTracks().length)ac.createMediaStreamSource(s).connect(dest)});
+  const out=new MediaStream([...cv.captureStream(15).getVideoTracks(),...dest.stream.getAudioTracks()]);
+  const types=['video/mp4;codecs=avc1,mp4a','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
+  const mime=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+  recorder=new MediaRecorder(out,mime?{mimeType:mime,videoBitsPerSecond:1200000}:{});
+  chunks=[];recorder.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  recorder.onstop=()=>{
+    clearInterval(tick);ac.close();
+    const type=recorder.mimeType||mime||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
+    const blob=new Blob(chunks,{type}),a=document.createElement('a');
+    const d=new Date(),p=n=>String(n).padStart(2,'0');
+    a.href=URL.createObjectURL(blob);a.download=`Class ${room} ${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}.${ext}`;
+    document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000);
+    window.__lastRec={size:blob.size,type,name:a.download};
+  };
+  recorder.start(5000);recStart=Date.now();
+  $('rec').style.display='inline';$('recBtn').textContent='■ Stop recording';
+  recTimer=setInterval(()=>{const s=Math.floor((Date.now()-recStart)/1000);$('recT').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000);
+  if(conn&&conn.open)conn.send({type:'rec',on:true});
+}
+function stopRec(){recorder.stop();clearInterval(recTimer);$('rec').style.display='none';$('recBtn').textContent='● Record';if(conn&&conn.open)conn.send({type:'rec',on:false})}
+
+$('teachBtn').onclick=startTeacher;
+$('joinBtn').onclick=startStudent;
+$('recBtn').onclick=()=>recorder&&recorder.state==='recording'?stopRec():startRec();
+$('micBtn').onclick=()=>{const t=local.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$('micBtn').className=t.enabled?'on':'red';$('micBtn').textContent=t.enabled?'Mic on':'Mic off'};
+$('camBtn').onclick=()=>{const t=local.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;$('camBtn').className=t.enabled?'on':'red';$('camBtn').textContent=t.enabled?'Camera on':'Camera off'};
+let view=0;$('viewBtn').onclick=()=>{view=(view+1)%3;document.body.classList.toggle('nolesson',view===1);$('vids').classList.toggle('big',view===2)};
+$('linkBtn').onclick=async()=>{const l=studentLink();try{await navigator.clipboard.writeText(l);status('Student link copied')}catch(e){prompt('Student link',l)}};
+$('lessonGo').onclick=()=>{showLesson($('lessonUrl').value.trim());if(conn&&conn.open)conn.send({type:'lesson',url:lesson})};
+$('endBtn').onclick=()=>{const wasRec=recorder&&recorder.state==='recording';if(wasRec)stopRec();setTimeout(()=>{try{peer&&peer.destroy()}catch(e){}local&&local.getTracks().forEach(t=>t.stop());location.href=location.pathname+(isTeacher?'':location.search)},wasRec?1500:0)};
+window.addEventListener('beforeunload',e=>{if(recorder&&recorder.state==='recording'){e.preventDefault();e.returnValue=''}});
+}
+</script>
+</body>
+</html>
